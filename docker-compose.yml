@@ -1,0 +1,38 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${DOMAIN:-localhost}
+    container_name: portfolio_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    networks:
+      - internal_net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: portfolio_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    networks:
+      - internal_net
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal_net:
+    driver: bridge

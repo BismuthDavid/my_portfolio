@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — "control room" theme.
+ * One warm accent (signal amber) on a cool near-black base; a status green is used
+ * only for "live / in production" indicators so it keeps its meaning.
+ */
+@theme {
+  --color-ink-950: #07090c;
+  --color-ink-900: #0b0e12;
+  --color-ink-850: #0f1318;
+  --color-ink-800: #141920;
+  --color-ink-700: #1c232c;
+  --color-ink-600: #2a333f;
+  --color-ink-400: #6b7683;
+  --color-ink-300: #9aa4b0;
+  --color-ink-200: #c6ccd4;
+  --color-ink-100: #e8ebef;
+
+  --color-signal-300: #ffd27a;
+  --color-signal-400: #ffbf47;
+  --color-signal-500: #ffb224;
+  --color-signal-600: #e09400;
+
+  --color-live-400: #4ade80;
+  --color-live-500: #22c55e;
+  --color-alert-500: #ef4444;
+  --color-data-400: #60a5fa;
+
+  --font-sans: var(--font-heebo), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --animate-pulse-dot: pulse-dot 2.4s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-alert: alert-flash 1.6s ease-in-out infinite;
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes alert-flash {
+    0%, 100% { background-color: rgb(239 68 68 / 0.9); }
+    50% { background-color: rgb(185 28 28 / 0.9); }
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --header-h: 4rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  background: var(--color-ink-950);
+}
+
+body {
+  background: var(--color-ink-950);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: rgb(255 178 36 / 0.3);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal-400);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Subtle engineering grid behind the page, faded at the edges. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+
+.noise::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Numbers and code always read left-to-right, even inside Hebrew text. */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Marquee direction follows the document direction. */
+[dir="rtl"] .marquee-track {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
